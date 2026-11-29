@@ -51,7 +51,11 @@ const createApplication =  async (req, res,next) => {
 
  const validationError = validateApplication(newApplication);
     if(validationError) {
-        return res.status(400).json({ error: validationError });
+        const error = new Error(validationError);
+        error.status = 400;
+        return next(error);
+        
+       
     }
 
    const result =  await pool.query(
@@ -66,7 +70,7 @@ const createApplication =  async (req, res,next) => {
 ]
      
    )
-    res.status(201).json(result.rows[0]);
+    return res.status(201).json(result.rows[0]);
 
     }catch(error){
         next(error);
@@ -80,7 +84,11 @@ const updateApplication =  async (req, res,next) => {
     const applicationID = validateId(id);
 
      if(applicationID === null) {
-        return res.status(400).json({ error:"Invalid application ID" });
+         // return res.status(400).json({ error:"Invalid application ID" });
+        const error = new Error("Invalid application ID");
+        error.status = 400;
+        return next(error);
+        
      }
 
     const {company, jobPostingUrl, role, dateApplied, status, notes} = req.body;
@@ -88,19 +96,23 @@ const updateApplication =  async (req, res,next) => {
 
        const validateError = validateApplication(updateApplication)
          if(validateError) {
-            return res.status(400).json({ error: validateError });
+            const error = new Error(validateError);
+            error.status = 400;
+            return next(error);
          }  
     try{
         const result = await pool.query('UPDATE applications SET company=$1, job_posting_url=$2, role=$3, date_applied=$4, status=$5, notes=$6 WHERE id=$7 RETURNING id, company, job_posting_url AS "jobPostingUrl", role, date_applied AS "dateApplied", status, notes, created_at AS "createdAt"',
             [company, jobPostingUrl, role, dateApplied, status, notes, applicationID]
         )
         if(result.rowCount === 0) {
-            return res.status(404).json({ error: 'Application not found' });
+            const error = new Error('Application not found');
+            error.status = 404;
+            return next(error);
         }
-        res.status(200).json(result.rows[0]);
+       return res.status(200).json(result.rows[0]);
 
     }catch(error){
-     next(error);
+       return next(error);
     }
 }
 
