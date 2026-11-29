@@ -120,19 +120,28 @@ const deleteApplication = async (req, res,next) => {
     const {id} = req.params; 
      const applicationID = validateId(id);
      if(applicationID === null) {
-        return res.status(400).json({ error:"Invalid application ID" });
+        const error = new Error("Invalid application ID");
+        error.status = 400;
+        return next(error);
+        //return res.status(400).json({ error:"Invalid application ID" });
      }
 
     try {
          const result = await pool.query('DELETE FROM applications WHERE id=$1 RETURNING id ,company, job_posting_url AS "jobPostingUrl", role, date_applied as "dateApplied", status, notes,created_at as "createdAt"', [applicationID])
  
   if(result.rowCount === 0) {
-        return res.status(404).json({ error: 'Application not found' });
+    const error = new Error('Application not found');
+    error.status = 404;
+    return next(error);
+        
+        //return res.status(404).json({ error: 'Application not found' });
     }
-    res.status(200).json({ message: 'Application deleted successfully', application: result.rows[0] });
+  return res.status(200).json({ 
+        message: 'Application deleted successfully',
+         application: result.rows[0] });
         
     } catch (error) {
-        next(error);
+       return next(error);
     }
 };
 
