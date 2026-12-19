@@ -73,7 +73,7 @@ const createApplication =  async (req, res,next) => {
     return res.status(201).json(result.rows[0]);
 
     }catch(error){
-        next(error);
+      return next(error);
     }
    
 }
@@ -81,9 +81,9 @@ const createApplication =  async (req, res,next) => {
 const updateApplication =  async (req, res,next) => {
     const {id} = req.params;
 
-    const applicationID = validateId(id);
+    const applicationId = validateId(id);
 
-     if(applicationID === null) {
+     if(applicationId === null) {
          // return res.status(400).json({ error:"Invalid application ID" });
         const error = new Error("Invalid application ID");
         error.status = 400;
@@ -102,7 +102,7 @@ const updateApplication =  async (req, res,next) => {
          }  
     try{
         const result = await pool.query('UPDATE applications SET company=$1, job_posting_url=$2, role=$3, date_applied=$4, status=$5, notes=$6 WHERE id=$7 RETURNING id, company, job_posting_url AS "jobPostingUrl", role, date_applied AS "dateApplied", status, notes, created_at AS "createdAt"',
-            [company, jobPostingUrl, role, dateApplied, status, notes, applicationID]
+            [company, jobPostingUrl, role, dateApplied, status, notes, applicationId]
         )
         if(result.rowCount === 0) {
             const error = new Error('Application not found');
@@ -118,8 +118,8 @@ const updateApplication =  async (req, res,next) => {
 
 const deleteApplication = async (req, res,next) => {
     const {id} = req.params; 
-     const applicationID = validateId(id);
-     if(applicationID === null) {
+     const applicationId = validateId(id);
+     if(applicationId === null) {
         const error = new Error("Invalid application ID");
         error.status = 400;
         return next(error);
@@ -127,7 +127,7 @@ const deleteApplication = async (req, res,next) => {
      }
 
     try {
-         const result = await pool.query('DELETE FROM applications WHERE id=$1 RETURNING id ,company, job_posting_url AS "jobPostingUrl", role, date_applied as "dateApplied", status, notes,created_at as "createdAt"', [applicationID])
+         const result = await pool.query('DELETE FROM applications WHERE id=$1 RETURNING id ,company, job_posting_url AS "jobPostingUrl", role, date_applied as "dateApplied", status, notes,created_at as "createdAt"', [applicationId])
  
   if(result.rowCount === 0) {
     const error = new Error('Application not found');
