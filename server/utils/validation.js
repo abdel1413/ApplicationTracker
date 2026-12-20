@@ -56,14 +56,16 @@ const validateId = (id) => {
 };  
 
 const normalizeApplication = (application) => {
+
     return {
-        company: application.company.trim(),
-        
-        role: application.role.trim(),
-        dateApplied: application.dateApplied.trim(),
-        status: application.status.trim().toLowerCase(),
-      
+        ...application,
+        company:  typeof application.company === 'string' ? application.company.trim() : application.company,
+        role: typeof application.role === 'string' ? application.role.trim() : application.role,
+        dateApplied: typeof application.dateApplied === 'string' ? application.dateApplied.trim() : application.dateApplied,
+        status: typeof application.status === 'string' ? application.status.trim().toLowerCase() : application.status,
     };
 }
+    
+
 
 module.exports ={ validateApplication, validateId }
