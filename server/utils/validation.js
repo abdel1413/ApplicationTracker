@@ -1,27 +1,28 @@
 const validateApplication = (application) => {
     if(
          typeof application.company !== 'string' 
-        || !application.company.trim()) {
+        || !application.company) {
         return 'Company name is required' ;
     }
     if( typeof application.role !== 'string' 
-        || !application.role.trim()) {
+        || !application.role) {
         return  'Role is required' ;
     }
     if(  typeof application.dateApplied !== 'string' ||
-         !application.dateApplied.trim()) {
+         !application.dateApplied) {
         return  'Date applied is required' ;
     }
     if(isNaN(Date.parse(application.dateApplied))) {
         return'Invalid date format' ;
     }
     if( typeof application.status !== 'string'
-        || !application.status.trim()) {
+        || !application.status) {
         return 'Status is required' ;
     }
 
     const allowedStatuses =['applied', 'interview', 'offer', 'rejected']
-    if(!allowedStatuses.includes(application.status.trim().toLowerCase())) {
+
+    if(!allowedStatuses.includes(application.status)) {
         return 'Invalid status' ;
     }
 
@@ -68,4 +69,4 @@ const normalizeApplication = (application) => {
     
 
 
-module.exports ={ validateApplication, validateId }
+module.exports ={ validateApplication, validateId, normalizeApplication};

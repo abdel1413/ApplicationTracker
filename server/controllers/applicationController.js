@@ -1,5 +1,5 @@
 const pool = require("../db");
-const { validateId ,validateApplication} = require("../utils/validation");
+const { validateId ,validateApplication,normalizeApplication} = require("../utils/validation");
 
 const getApplications = async (req,res, next) => {
     try {
@@ -49,7 +49,10 @@ const createApplication =  async (req, res,next) => {
         notes: req.body.notes,
     };
 
- const validationError = validateApplication(newApplication);
+const normalizedApplication = normalizeApplication(newApplication);
+
+  const validationError = validateApplication(normalizedApplication);
+
     if(validationError) {
         const error = new Error(validationError);
         error.status = 400;
@@ -61,12 +64,12 @@ const createApplication =  async (req, res,next) => {
    const result =  await pool.query(
     'INSERT INTO applications(company, job_posting_url, role, date_applied, status, notes) VALUES($1, $2, $3, $4, $5, $6) RETURNING id, company, job_posting_url AS "jobPostingUrl", role, date_applied AS "dateApplied", status, notes, created_at AS "createdAt"',
     [
-        newApplication.company, 
-        newApplication.jobPostingUrl,
-         newApplication.role,
-          newApplication.dateApplied, 
-        newApplication.status,
-        newApplication.notes,
+        normalizedApplication.company, 
+        normalizedApplication.jobPostingUrl,
+         normalizedApplication.role,
+          normalizedApplication.dateApplied, 
+        normalizedApplication.status,
+        normalizedApplication.notes,
 ]
      
    )
