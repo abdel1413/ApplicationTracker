@@ -94,19 +94,24 @@ const updateApplication =  async (req, res,next) => {
         
      }
 
-    const {company, jobPostingUrl, role, dateApplied, status, notes} = req.body;
-    const updateApplication = {company, jobPostingUrl, role, dateApplied, status, notes}
+   
+    const normalizedUpdateApplication = normalizeApplication(req.body );
 
-       const validateError = validateApplication(updateApplication)
-         if(validateError) {
-            const error = new Error(validateError);
-            error.status = 400;
-            return next(error);
-         }  
+       const validateError = validateApplication(normalizedUpdateApplication)
+
+       
+       if(validateError) {
+           const error = new Error(validateError);
+           error.status = 400;
+           return next(error);
+        }  
+        
+        const { company, jobPostingUrl, role, dateApplied, status, notes } = normalizedUpdateApplication;
+
     try{
         const result = await pool.query('UPDATE applications SET company=$1, job_posting_url=$2, role=$3, date_applied=$4, status=$5, notes=$6 WHERE id=$7 RETURNING id, company, job_posting_url AS "jobPostingUrl", role, date_applied AS "dateApplied", status, notes, created_at AS "createdAt"',
             [company, jobPostingUrl, role, dateApplied, status, notes, applicationId]
-        )
+        );
         if(result.rowCount === 0) {
             const error = new Error('Application not found');
             error.status = 404;
